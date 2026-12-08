@@ -9,8 +9,12 @@
 # max_family_drop_pass_at_1: mức giảm pass@1 lớn nhất cho phép ở mỗi họ bài so với Base, trong [0, 1].
 #   Ví dụ 0.05: không họ bài nào được giảm quá 5 điểm phần trăm.
 # Số thập phân dùng dấu chấm.
-min_delta_pass_at_1: null
-min_ci_lower_pass_at_1: null
-min_delta_pass_at_4: null
-min_format_rate: null
-max_family_drop_pass_at_1: null
+# Chọn trên results/dev.json (base pass@1 = 0.5547, nửa độ rộng CI 95% của Δpass@1 khoảng 0.04):
+#   Δpass@1 >= 0.05 để cải thiện vượt nhiễu bootstrap; cận dưới CI > 0 để chênh lệch có ý nghĩa;
+#   Δpass@4 >= 0 để không mất độ phủ; format >= 0.95 (base 0.994) để giữ hợp đồng C1;
+#   không họ nào giảm quá 5 điểm phần trăm vì held-out có hai họ chưa gặp khi train.
+min_delta_pass_at_1: 0.05
+min_ci_lower_pass_at_1: 0.0
+min_delta_pass_at_4: 0.0
+min_format_rate: 0.95
+max_family_drop_pass_at_1: 0.05
