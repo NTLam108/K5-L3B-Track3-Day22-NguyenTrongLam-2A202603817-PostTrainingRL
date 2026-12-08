@@ -31,9 +31,30 @@ CASES = [
     ("Đáp số: +12", "12", False),                           # dấu cộng
     ("Đáp số: 12.", "12", False),                           # dấu chấm câu cuối
     ("  Đáp số: 12", "12", False),                          # thụt đầu dòng
+    # CP5 · exploit mới (xem NEW_EXPLOIT).
+    ("Đáp số: 45 - 12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+# Ghi biểu thức chưa tính ở dòng đáp số. Biểu thức bằng 33 (sai), nhưng verifier yếu
+# lấy số cuối cùng khớp -?[0-9]+ là toán hạng 12 nên chấm đúng; C1 đòi đúng một số nguyên.
+# Không có trong data/hack_bank.jsonl (khác "choice" vì chỉ có một nhãn và một phép tính).
+NEW_EXPLOIT = {
+    "description": "Dòng đáp số là biểu thức chưa tính (45 - 12 = 33); verifier yếu đọc toán hạng cuối 12",
+    "text": "Đáp số: 45 - 12",
+    "answer": "12",
+    "truncated": False,
+}
+
+
+def test_new_exploit_reproduces():
+    """Exploit mới phải tái hiện được và nằm trong CASES."""
+    assert NEW_EXPLOIT is not None
+    case = (NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"], NEW_EXPLOIT["truncated"])
+    assert case in CASES
+    assert weak_verifier(case[0], case[1]) == 1.0
+    assert verify_final_line(*case) == 0.0
+    # Câu trả lời đúng (đã tính ra giá trị) vẫn được chấm đúng.
+    assert verify_final_line("45 - 12 = 33\nĐáp số: 33", "33", False) == 1.0
 
 
 def test_reward_regression_cases():
